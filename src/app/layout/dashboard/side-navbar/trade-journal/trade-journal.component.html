@@ -1,0 +1,247 @@
+<mat-card >
+  <mat-card-content>
+    <div style="padding:24px;display: flex; flex-direction: column;gap: 12px;">
+      <div class="trade-history">
+        <div class="trade-dashboard-header">
+          <div class="trade-title-block">
+            <span class="trade-title">Trading History</span>
+            <small>As of {{today | date:'MMMM d, yyyy'}}</small>
+          </div>
+
+          <div class="trade-header-actions">
+            <button mat-stroked-button type="button" (click)="exportToExcel()"
+              [disabled]="dataSource1.data.length === 0" class="export-button">
+              <mat-icon>download</mat-icon>
+              Export Excel
+            </button>
+
+            <button mat-icon-button type="button" (click)="filterDrawer.toggle()"
+              [attr.aria-label]="getActiveFilterCount() > 0 ? 'Open filters, ' + getActiveFilterCount() + ' active' : 'Open filters'"
+              class="trade-filter-button">
+              <mat-icon>filter_list</mat-icon>
+              <span *ngIf="getActiveFilterCount() > 0" class="filter-count">{{getActiveFilterCount()}}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="trade-summary-grid">
+          <div class="summary-card">
+            <div class="summary-icon neutral"><mat-icon>receipt_long</mat-icon></div>
+            <div><span>Total Trades</span><strong>{{dataSource1.data.length}}</strong></div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-icon positive"><mat-icon>trending_up</mat-icon></div>
+            <div><span>Winning Trades</span><strong class="positive-text">{{getWinningTradesCount()}}</strong></div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-icon negative"><mat-icon>trending_down</mat-icon></div>
+            <div><span>Losing Trades</span><strong class="negative-text">{{getLosingTradesCount()}}</strong></div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-icon neutral"><mat-icon>percent</mat-icon></div>
+            <div><span>Win Rate</span><strong>{{getWinRate() | number:'1.1-1'}}%</strong></div>
+          </div>
+
+          <div class="summary-card pnl-card">
+            <div class="summary-icon" [ngClass]="calculateTotalPnl('USD') >= 0 ? 'positive' : 'negative'">
+              <mat-icon>attach_money</mat-icon>
+            </div>
+            <div><span>USD Net P&amp;L</span>
+              <strong [ngClass]="calculateTotalPnl('USD') >= 0 ? 'positive-text' : 'negative-text'">
+                ${{calculateTotalPnl('USD') | number:'1.2-2'}}
+              </strong>
+            </div>
+          </div>
+
+          <div class="summary-card pnl-card">
+            <div class="summary-icon" [ngClass]="calculateTotalPnl('CAD') >= 0 ? 'positive' : 'negative'">
+              <mat-icon>payments</mat-icon>
+            </div>
+            <div><span>CAD Net P&amp;L</span>
+              <strong [ngClass]="calculateTotalPnl('CAD') >= 0 ? 'positive-text' : 'negative-text'">
+                ${{calculateTotalPnl('CAD') | number:'1.2-2'}}
+              </strong>
+            </div>
+          </div>
+        </div>
+    
+        <mat-drawer-container class="trade-filter-container" [hasBackdrop]="true">
+          <mat-drawer #filterDrawer mode="over" position="end" class="trade-filter-drawer">
+            <div class="filter-drawer-header">
+              <div>
+                <strong>Filter trades</strong>
+                <small *ngIf="getActiveFilterCount() > 0">{{getActiveFilterCount()}} active</small>
+              </div>
+              <button mat-icon-button type="button" (click)="filterDrawer.close()" aria-label="Close filters">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+    
+            <div class="filter-fields">
+              <mat-form-field appearance="outline">
+                <mat-label>Ticker or company</mat-label>
+                <input matInput [(ngModel)]="filters.ticker" (ngModelChange)="applyFilters()" placeholder="Example: SOXL">
+              </mat-form-field>
+    
+              <mat-form-field appearance="outline">
+                <mat-label>Currency</mat-label>
+                <mat-select [(ngModel)]="filters.currency" (ngModelChange)="applyFilters()">
+                  <mat-option value="">All currencies</mat-option>
+                  <mat-option value="USD">USD</mat-option>
+                  <mat-option value="CAD">CAD</mat-option>
+                </mat-select>
+              </mat-form-field>
+    
+              <div class="filter-range-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Holding period min</mat-label>
+                  <input matInput type="number" min="0" [(ngModel)]="filters.holdingPeriodMin" (ngModelChange)="applyFilters()">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Holding period max</mat-label>
+                  <input matInput type="number" min="0" [(ngModel)]="filters.holdingPeriodMax" (ngModelChange)="applyFilters()">
+                </mat-form-field>
+              </div>
+    
+              <div class="filter-section-title">Bought date</div>
+              <div class="filter-range-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>From</mat-label>
+                  <input matInput type="date" [(ngModel)]="filters.boughtDateFrom" (ngModelChange)="applyFilters()">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>To</mat-label>
+                  <input matInput type="date" [(ngModel)]="filters.boughtDateTo" (ngModelChange)="applyFilters()">
+                </mat-form-field>
+              </div>
+    
+              <div class="filter-section-title">Sold date</div>
+              <div class="filter-range-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>From</mat-label>
+                  <input matInput type="date" [(ngModel)]="filters.soldDateFrom" (ngModelChange)="applyFilters()">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>To</mat-label>
+                  <input matInput type="date" [(ngModel)]="filters.soldDateTo" (ngModelChange)="applyFilters()">
+                </mat-form-field>
+              </div>
+    
+              <mat-form-field appearance="outline">
+                <mat-label>Profit / Loss</mat-label>
+                <mat-select [(ngModel)]="filters.pnl" (ngModelChange)="applyFilters()">
+                  <mat-option value="all">All trades</mat-option>
+                  <mat-option value="profitable">Profit only</mat-option>
+                  <mat-option value="losing">Loss only</mat-option>
+                  <mat-option value="breakeven">Break-even only</mat-option>
+                </mat-select>
+              </mat-form-field>
+    
+              <button mat-raised-button color="primary" type="button" (click)="resetFilters()">
+                <mat-icon>restart_alt</mat-icon>
+                Reset filters
+              </button>
+            </div>
+          </mat-drawer>
+    
+          <mat-drawer-content>
+            <table mat-table matSort [dataSource]="dataSource1" class="mat-elevation-z8">
+    
+              <!-- Position Column -->
+              <ng-container matColumnDef="companyName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Company Name </th>
+                <td mat-cell *matCellDef="let element" style="font-weight: bold;"> {{element.companyName}} </td>
+                <td mat-footer-cell *matFooterCellDef style="font-weight: bold;">Totals</td>
+              </ng-container>
+    
+              <!-- Name Column -->
+              <ng-container matColumnDef="purchasePrice">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Purchase Price </th>
+                <td mat-cell *matCellDef="let element"> $ {{element.purchasePrice}} </td>
+                <td mat-footer-cell *matFooterCellDef></td>
+              </ng-container>
+    
+              <!-- Weight Column -->
+              <ng-container matColumnDef="soldPrice">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Sold Price </th>
+                <td mat-cell *matCellDef="let element">$ {{element.soldPrice}} </td>
+                <td mat-footer-cell *matFooterCellDef></td>
+              </ng-container>
+    
+              <ng-container matColumnDef="boughtDate">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Purchase Date </th>
+                <td mat-cell *matCellDef="let element"> {{formatTradeDate(element.boughtDate) | date:'MMMM d, yyyy'}} </td>
+                <td mat-footer-cell *matFooterCellDef></td>
+              </ng-container>
+    
+              <ng-container matColumnDef="soldDate">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Sold Date </th>
+                <td mat-cell *matCellDef="let element"> {{formatTradeDate(element.soldDate) | date:'MMMM d, yyyy'}} </td>
+                <td mat-footer-cell *matFooterCellDef></td>
+              </ng-container>
+    
+              <ng-container matColumnDef="quanity">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Qty </th>
+                <td mat-cell *matCellDef="let element"> #{{element.quanity}} </td>
+                <td mat-footer-cell *matFooterCellDef></td>
+              </ng-container>
+    
+              <ng-container matColumnDef="gainOrloss">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Profit/Loss  & %</th>
+                <td mat-cell *matCellDef="let element" >
+                  <span [ngStyle]="{'background': element.currency ==='CAD' ? 'yellow' :null }">{{element.currency}}</span>
+                   &nbsp; <span [ngStyle]="{'color': element.pnlAmount <0 ? 'red' : 'green' }"> ${{element.pnlAmount | number}}</span> &nbsp;{{element.pnlPercenatge}}
+                </td>
+                <td mat-footer-cell *matFooterCellDef>
+                  <div class="pnl-summary">
+                    <span [ngStyle]="{'color': calculateTotalPnl('USD') < 0 ? 'red' : 'green'}">
+                      USD: ${{calculateTotalPnl('USD') | number:'1.2-2'}}
+                    </span>
+                    <span [ngStyle]="{'color': calculateTotalPnl('CAD') < 0 ? 'red' : 'green'}">
+                      CAD: ${{calculateTotalPnl('CAD') | number:'1.2-2'}}
+                    </span>
+                  </div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="gainOrloss%">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Profit/Loss % </th>
+                <td mat-cell *matCellDef="let element">
+                  ${{element.pnlPercenatge}}
+                </td>
+              </ng-container>
+    
+              <ng-container matColumnDef="holdingPeriod"> 
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Holding Period </th>
+                <td mat-cell *matCellDef="let element" [ngStyle]="{'color': element.holdingPeriod > 30 ? 'red' : element.holdingPeriod > 10 ? 'olive' : 'black' }">
+                  {{element.holdingPeriod}} Days</td>
+                <td mat-footer-cell *matFooterCellDef></td>
+              </ng-container>
+    
+              <!-- <ng-container matColumnDef="currency">
+                <th mat-header-cell *matHeaderCellDef> Currency </th>
+                <td mat-cell *matCellDef="let element" [ngStyle]="{'color': element.currency =='CAD' ? 'olive' : 'orange' }">
+                  {{element.currency}} </td>
+              </ng-container> -->
+    
+              <!-- <ng-container matColumnDef="multiCurrency">
+                <th mat-header-cell *matHeaderCellDef> Multi Currency </th>
+                <td mat-cell *matCellDef="let element"> {{element.multiCurrency}} </td>
+              </ng-container> -->
+              <!-- <ng-container matColumnDef="comments">
+                <th mat-header-cell *matHeaderCellDef>Comments </th>
+                <td mat-cell *matCellDef="let element" style="color: rgb(103, 91, 215);width:300px"> {{element.comments}} </td>
+              </ng-container> -->
+    
+              <tr mat-header-row *matHeaderRowDef="displayedColumns1"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns1;"></tr>
+              <tr mat-footer-row *matFooterRowDef="displayedColumns1"></tr>
+            </table>
+          </mat-drawer-content>
+        </mat-drawer-container>
+      </div>
+    </div> 
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,117 @@
+<mat-card  #myIn appearance="outlined">
+  <!-- reminders-header.component.html -->
+  <mat-toolbar color="primary" class="reminders-header">
+    <span>Reminders</span>
+    <span class="spacer"></span>
+    <button mat-icon-button (click)="toggleReminders()" [attr.aria-label]="'Toggle reminders'">
+      <mat-icon>{{ isExpanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <mat-divider></mat-divider>
+
+  <div *ngIf="isExpanded && reminders.length" class="reminders-container">
+    <mat-card *ngFor="let reminder of reminders; let i = index" class="reminder-card">
+      <div class="reminder-content">
+        <span>{{ reminder }}</span>
+        <button mat-icon-button color="warn" (click)="dismissReminder(i)">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    </mat-card>
+  </div>
+  <mat-card-content>
+    <!-- *ngIf ="!Is_loading" -->
+    <div class="table-responsive">
+      <h1>Current Holdings:</h1>
+      <ng-container *ngIf="currentHoldings.length >0">
+        <table mat-table [dataSource]="currentHoldings">
+          <ng-container matColumnDef="companyName">
+            <th mat-header-cell *matHeaderCellDef> Stock Name </th>
+            <td mat-cell *matCellDef="let element" style="font-weight: bold;"> {{element.companyName}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="totalAmount">
+            <th mat-header-cell *matHeaderCellDef> Stock Value </th>
+            <td mat-cell *matCellDef="let element"> $ {{element.totalAmount()|
+              number:"1.2-2"}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="quanity">
+            <th mat-header-cell *matHeaderCellDef> Qty </th>
+            <td mat-cell *matCellDef="let element"> {{element.quanity}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="todayPrice">
+            <th mat-header-cell *matHeaderCellDef> Current Price </th>
+            <td mat-cell *matCellDef="let element">
+                <input matInput type="number" [(ngModel)]="element.todayPrice" (ngModelChange)="calculateTodayPnL(element)">
+
+              <!-- <ng-container *ngIf="!element.isEditing; else editTemplate">
+                <span>{{ element.todayPrice }}</span>
+                <button mat-icon-button (click)="loadQuote(element)">
+                  <mat-icon style="font-size: 12px;">refresh</mat-icon>
+                </button>
+                <button mat-icon-button (click)="onEditPrice(element)">
+                  <mat-icon style="font-size: 12px;">edit</mat-icon>
+                </button>
+              </ng-container>
+
+              <ng-template #editTemplate>
+                <input matInput type="number" [(ngModel)]="element.todayPrice" (blur)="element.isEditing = false">
+              </ng-template> -->
+            </td>
+
+          </ng-container>
+
+
+
+          <ng-container matColumnDef="todayPnL">
+            <th mat-header-cell *matHeaderCellDef> Current PnL(%) </th>
+            <td mat-cell *matCellDef="let element">
+              <span>
+                {{element.todayPnL | number:"1.2-2"}}
+              </span>
+              <span *ngIf="element.todayPrice !=0"
+                [ngStyle]="{'color': calculatePnlPercent(element) <0 ? 'red' : 'green' }">
+                ({{calculatePnlPercent(element) | number:"1.2-2"}} %)
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="boughtDate">
+            <th mat-header-cell *matHeaderCellDef> Purchase Date </th>
+            <td mat-cell *matCellDef="let element"> {{formatTradeDate(element.boughtDate) | date:'MMMM d, yyyy'}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="purchasePrice">
+            <th mat-header-cell *matHeaderCellDef> Purchase Price </th>
+            <td mat-cell *matCellDef="let element"> $ {{element.purchasePrice |
+              number:"1.2-2"}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="stoploss">
+            <th mat-header-cell *matHeaderCellDef> Stop Loss </th>
+            <td mat-cell *matCellDef="let element" style="color: #ba1a1a;"> $ {{element.stoploss | number:"1.2-2"}}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="targetPrice">
+            <th mat-header-cell *matHeaderCellDef>Target Price Range </th>
+            <td mat-cell *matCellDef="let element" style="color:#005cbb;"> $ {{element.targetPrice | number:"1.2-2"}}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="fiftyDayAvgS">
+            <th mat-header-cell *matHeaderCellDef> SMA 50</th>
+            <td mat-cell *matCellDef="let element"> $ {{element.fiftyDayAvgS | number:"1.2-2"}} </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="currentHoldColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: currentHoldColumns;"></tr>
+        </table>
+      </ng-container>
+      <ng-container *ngIf="currentHoldings.length <=0">
+        <h2>No trades in play at the moment</h2>
+      </ng-container>
+    </div>
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,31 @@
+<div class="grouped-container">
+  <mat-card
+    *ngFor="let g of groupedTrades"
+    class="ticker-card"
+    [ngClass]="{
+      profit: g.totalPnL > 0,
+      loss: g.totalPnL < 0,
+      neutral: g.totalPnL === 0
+    }"
+  >
+    <mat-card-header>
+      <mat-card-title>{{ g.ticker }}</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <p><strong>Number of Trades:</strong> {{ g.count }}</p>
+      <p>
+        <strong>Total P&L:</strong>
+        <span
+          [ngClass]="{
+            positive: g.totalPnL > 0,
+            negative: g.totalPnL < 0,
+            neutral: g.totalPnL === 0
+          }"
+        >
+          {{ g.totalPnL | currency: 'USD':'symbol':'1.0-0' }}
+        </span>
+      </p>
+    </mat-card-content>
+  </mat-card>
+</div>

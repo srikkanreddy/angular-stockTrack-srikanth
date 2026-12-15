@@ -1,0 +1,271 @@
+<mat-card class="dashboard-card">
+  <!-- Flex header layout supporting a clean floating trigger button -->
+  <mat-card-header class="dashboard-card-header">
+    <mat-card-title>Fund Transactions Log</mat-card-title>
+    
+    <!-- NEW: Master Action Trigger Button (Hides when form layout expansion rolls out) -->
+    <button mat-flat-button color="primary" type="button" *ngIf="!isFormVisible" (click)="toggleFormVisibility(true)" class="add-txn-trigger-btn">
+      <mat-icon>add</mat-icon> Add Transaction
+    </button>
+
+    <!-- <span style="margin-left: auto;">
+      <span>
+        CAD Deposits: ${{getTotalDepositCad()}}
+      </span>
+      <span style="padding-left:12px">
+        CAD Withdrawls: ${{getTotalWithdrawCad()}}
+      </span>
+      <span style="padding-left:12px">
+        CAD Transfers: ${{getTotalCADtransferAmount()}}
+      </span>
+      <span style="padding-left:12px">
+        USD Transfers: ${{getTotalUStransferAmount()}}
+      </span>
+      
+
+    </span> -->
+  </mat-card-header>
+
+  <mat-card-content class="transaction-container">
+    <div style="margin-top: 12px; margin-bottom: 12px;">
+      <span>
+      <!-- <span>Withdrawn ${{getTotalWithdrawCad()}}</span> -->
+      <span>
+        CAD Deposits: ${{getTotalDepositCad()}}
+      </span>
+      <span style="padding-left:12px">
+        CAD Withdrawls: ${{getTotalWithdrawCad()}}
+      </span>
+      <span style="padding-left:12px">
+        CAD Transfers: ${{getTotalCADtransferAmount()}} To
+      </span>
+      <span style="padding-left:12px">
+        USD Transfers: ${{getTotalUStransferAmount()}}
+      </span>
+      
+
+    </span>
+    </div>
+    
+    <!-- MODIFIED: Form panel now renders conditionally based on isFormVisible -->
+    <div class="form-expansion-panel" *ngIf="isFormVisible">
+      <form [formGroup]="transactionForm" (ngSubmit)="onSubmit()" class="transaction-inline-form">
+        
+        <!-- Date Column Container -->
+        <div class="form-group-item">
+          <label class="top-label">Deposit Date</label>
+          <div class="input-wrapper">
+            <input type="date" formControlName="depositDate" class="dense-input text-center">
+          </div>
+        </div>
+
+        <!-- Transfer Type Radio System -->
+        <div class="form-group-item radio-wrapper-item">
+          <label class="top-label">Type Direction</label>
+          <mat-radio-group formControlName="transferType" class="dense-radio-group">
+            <mat-radio-button value="CAD_TO_USD" class="compact-radio">CAD ➔ USD</mat-radio-button>
+            <mat-radio-button value="USD_TO_CAD" class="compact-radio">USD ➔ CAD</mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <!-- Original Amount Column -->
+        <div class="form-group-item">
+          <label class="top-label">Original Amt</label>
+          <div class="input-wrapper">
+            <input type="number" formControlName="amount" step="0.01" class="dense-input" placeholder="0.00">
+          </div>
+        </div>
+
+        <!-- CAD Amount Column -->
+        <div class="form-group-item">
+          <label class="top-label">CAD Amt</label>
+          <div class="input-wrapper prefix-mode">
+            <span class="currency-prefix">$</span>
+            <input type="number" formControlName="cadAmount" step="0.01" class="dense-input" placeholder="0.00">
+          </div>
+        </div>
+
+        <!-- USD Amount Column -->
+        <div class="form-group-item">
+          <label class="top-label">USD Amt</label>
+          <div class="input-wrapper prefix-mode">
+            <span class="currency-prefix">$</span>
+            <input type="number" formControlName="usdAmount" step="0.01" class="dense-input" placeholder="0.00">
+          </div>
+        </div>
+
+        <!-- FX Rate Column -->
+        <div class="form-group-item">
+          <label class="top-label">FX Rate</label>
+          <div class="input-wrapper">
+            <input type="number" formControlName="fxRate" step="0.0001" class="dense-input" placeholder="1.0000">
+          </div>
+        </div>
+
+        <!-- Checkbox Column -->
+        <div class="form-group-item checkbox-alignment">
+          <label class="top-label">&nbsp;</label>
+          <div class="inline-checkbox">
+            <mat-checkbox formControlName="isNorbertsGambit">Norbert's</mat-checkbox>
+          </div>
+        </div>
+
+        <!-- Action Form Processing Controls Group -->
+        <div class="form-group-item button-alignment form-actions-track">
+          <label class="top-label">&nbsp;</label>
+          <div class="action-buttons-flex">
+            <button mat-flat-button color="primary" type="submit" [disabled]="transactionForm.invalid" class="submit-btn-inline">
+              <mat-icon>check</mat-icon> Submit
+            </button>
+            <button mat-stroked-button color="warn" type="button" (click)="toggleFormVisibility(false)" class="submit-btn-inline">
+              <mat-icon>close</mat-icon> Cancel
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Table Container (Remains completely unaffected by form visibility swaps) -->
+    <div class="table-responsive mat-elevation-z2">
+      <table mat-table [dataSource]="dataSource" class="transaction-table">
+
+        <!-- Deposit Date Column -->
+        <ng-container matColumnDef="depositDate">
+          <th mat-header-cell *matHeaderCellDef> Deposit Date </th>
+          <td mat-cell *matCellDef="let element">
+            <ng-container *ngIf="editingId !== element.id; else editDate">
+              {{element.depositDate | date:'yyyy-MM-dd'}}
+            </ng-container>
+            <ng-template #editDate>
+              <input type="date" [value]="element.depositDate | date:'yyyy-MM-dd'" (input)="updateField(element, 'depositDate', $event)" class="inline-input">
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Transfer Type Display Column -->
+        <ng-container matColumnDef="transferType">
+          <th mat-header-cell *matHeaderCellDef> Direction </th>
+          <td mat-cell *matCellDef="let element">
+            <ng-container *ngIf="editingId !== element.id; else editType">
+              <span class="type-pill" [ngClass]="element.transferType === 'CAD_TO_USD' ? 'pill-cad' : 'pill-usd'">
+                {{ element.transferType === 'CAD_TO_USD' ? 
+                'CAD ➔ USD' : element.transferType === 'USD_TO_CAD' ?
+                'USD ➔ CAD' :element.transferType === 'CAD_TO_CAD'  ? 'CAD_TO_CAD':'N/A'}}
+              </span>
+            </ng-container>
+            <ng-template #editType>
+              <select [value]="element.transferType" (change)="updateField(element, 'transferType', $event)" class="inline-input-select">
+                <option value="CAD_TO_USD">CAD ➔ USD</option>
+                <option value="USD_TO_CAD">USD ➔ CAD</option>
+                <option value="USD_TO_CAD">CAD ➔ CAD</option>
+              </select>
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Amount Column -->
+        <ng-container matColumnDef="amount">
+          <th mat-header-cell *matHeaderCellDef> Original Amount </th>
+          <td mat-cell *matCellDef="let element">
+            <ng-container *ngIf="editingId !== element.id; else editAmount">
+              {{element.amount | currency}}
+            </ng-container>
+            <ng-template #editAmount>
+              <input type="number" [value]="element.amount" (input)="updateField(element, 'amount', $event)" class="inline-input numeric-input">
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <!-- CAD Amount Column -->
+        <ng-container matColumnDef="cadAmount">
+          <th mat-header-cell *matHeaderCellDef> CAD Amount </th>
+          <td mat-cell *matCellDef="let element">
+            <ng-container *ngIf="editingId !== element.id; else editCad">
+              {{element.cadAmount | currency:'CAD'}}
+            </ng-container>
+            <ng-template #editCad>
+              <input type="number" [value]="element.cadAmount" (input)="updateField(element, 'cadAmount', $event)" class="inline-input numeric-input">
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <!-- USD Amount Column -->
+        <ng-container matColumnDef="usdAmount">
+          <th mat-header-cell *matHeaderCellDef> USD Amount </th>
+          <td mat-cell *matCellDef="let element">
+            <ng-container *ngIf="editingId !== element.id; else editUsd">
+              {{element.usdAmount | currency:'USD'}}
+            </ng-container>
+            <ng-template #editUsd>
+              <input type="number" [value]="element.usdAmount" (input)="updateField(element, 'usdAmount', $event)" class="inline-input numeric-input">
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <!-- FX Rate Column -->
+        <ng-container matColumnDef="fxRate">
+          <th mat-header-cell *matHeaderCellDef> FX Rate </th>
+          <td mat-cell *matCellDef="let element">
+            <ng-container *ngIf="editingId !== element.id; else editFx">
+              {{element.fxRate | number:'1.4-4'}}
+            </ng-container>
+            <ng-template #editFx>
+              <input type="number" step="0.0001" [value]="element.fxRate" (input)="updateField(element, 'fxRate', $event)" class="inline-input numeric-input">
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef> Type </th>
+          <td mat-cell *matCellDef="let element">
+            <ng-container *ngIf="editingId !== element.id; else editType">
+              <span class="type-pill" [ngClass]="element.transferType === 'CAD_TO_USD' ? 'pill-cad' : 'pill-usd'">
+                {{ element.type
+                }}
+              </span>
+            </ng-container>
+            <ng-template #editType>
+              <select [value]="element.transferType" (change)="updateField(element, 'transferType', $event)" class="inline-input-select">
+                <option value="CAD_TO_USD">CAD ➔ USD</option>
+                <option value="USD_TO_CAD">USD ➔ CAD</option>
+                <option value="USD_TO_CAD">CAD ➔ CAD</option>
+              </select>
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Norbert's Gambit Column -->
+        <ng-container matColumnDef="isNorbertsGambit">
+          <th mat-header-cell *matHeaderCellDef> Norbert's Gambit </th>
+          <td mat-cell *matCellDef="let element">
+            <ng-container *ngIf="editingId !== element.id; else editGambit">
+              <mat-icon [color]="element.isNorbertsGambit ? 'primary' : 'warn'">
+                {{element.isNorbertsGambit ? 'check_circle' : 'cancel'}}
+              </mat-icon>
+            </ng-container>
+            <ng-template #editGambit>
+              <mat-checkbox [checked]="element.isNorbertsGambit" (change)="updateField(element, 'isNorbertsGambit', $event)"></mat-checkbox>
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="action-header"> Actions </th>
+          <td mat-cell *matCellDef="let element" class="action-cell-container">
+            <button mat-icon-button *ngIf="editingId !== element.id" color="accent" (click)="startEdit(element.id)" type="button">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button *ngIf="editingId === element.id" color="primary" (click)="saveEdit()" type="button">
+              <mat-icon>save</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteTransaction(element.id)" type="button">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="mat-row" *matNoDataRow>

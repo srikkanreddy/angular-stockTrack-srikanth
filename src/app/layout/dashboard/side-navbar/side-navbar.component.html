@@ -1,0 +1,43 @@
+<mat-card  class="nav-container" appearance="outlined">
+    <mat-card-content>
+        <mat-drawer-container class="drawer-container">
+            <mat-drawer mode="side" opened>
+                <mat-action-list>
+                    <button mat-list-item  class="focus-btn" (click)="navigateTo(0)">Current Holdings </button>
+                    <button mat-list-item  class="focus-btn" (click)="navigateTo(1)">Past Trades</button>
+                    <button mat-list-item class="focus-btn" (click)="navigateTo(2)">Learnings</button>
+                    <button mat-list-item class="focus-btn" (click)="navigateTo(3)">Watch List</button>
+                    <button mat-list-item  class="focus-btn" (click)="navigateTo(4)">Calculations</button>
+                    <button mat-list-item  class="focus-btn" (click)="navigateTo(5)">Trades by Tickr</button>
+                    <button mat-list-item  class="focus-btn" (click)="navigateTo(6)">Funds Transfer History</button>
+
+                </mat-action-list>
+            </mat-drawer>
+            <mat-drawer-content>
+                <ng-containter *ngIf = "activeTab === 0">
+                    <app-current-holdings></app-current-holdings>
+                </ng-containter>
+                <ng-containter *ngIf = "activeTab === 1">
+                    <app-trade-journal></app-trade-journal>
+                </ng-containter>
+                <ng-containter *ngIf = "activeTab === 2">
+                    <app-trade-learnings></app-trade-learnings>
+                </ng-containter>
+                <ng-containter *ngIf = "activeTab === 3">
+                    <app-watch-list></app-watch-list>
+                </ng-containter>
+                <ng-containter *ngIf = "activeTab === 4">
+                    <app-risk-reward></app-risk-reward>
+                </ng-containter>
+                <ng-containter *ngIf = "activeTab === 5">
+                    <app-trades-by-tickr></app-trades-by-tickr>
+                </ng-containter>
+                <ng-containter *ngIf = "activeTab === 6">
+                    <app-fund-transactions></app-fund-transactions>
+                </ng-containter>
+            </mat-drawer-content>
+         </mat-drawer-container>
+    </mat-card-content>
+
+  </mat-card>
+

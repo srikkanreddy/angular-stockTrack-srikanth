@@ -1,0 +1,54 @@
+<div style="display: flex;flex-wrap: wrap;gap:12px;align-items: center; padding:24px;">
+  <div class = "card-cont">
+    <h2> Must follow Rules</h2>
+    <p>
+      * No Average Down, 
+    </p>
+    <p>
+      * Buy as much as close to the pivot point which is intersection of 20EMA & 50EMA
+    </p>
+    <p>
+      * Trust our Technical Analysis to sell 
+    </p>
+    <p>
+      * Losses are common , accept it & move on. Cut loss at 5% below of pivot point, OR no more than $150-$250 on each trade
+    </p>
+    <p>
+      * Time is Money. No waiting for reversals. there are better stocks with better set ups.
+    </p>
+  </div>
+
+  <ng-container *ngFor="let x of commentsData">
+    <mat-card   appearance="outlined" style="flex: 1 1 50%; min-height: 200px;">
+      <mat-card-header style="margin-left: 48px;text-align: center;">
+        <mat-card-title [ngStyle]="{'color': x.lesson.didWorkOut ? '#4fc3f7' : 'rgb(227,0,0)' }"> {{x.stockName}}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class = "card-cont">
+          <strong> Reason To Buy: </strong>
+          <span>
+            {{x.lesson.whyBuy}}
+          </span>
+        </div>
+        <div class ="card-cont">
+          <strong> Reason To Sell: </strong>
+          <span >
+            {{x.lesson.whySell}}
+          </span>
+        </div>
+        <div class ="card-cont">
+          <strong> Comments: </strong>
+          <span >
+            {{x.lesson.comments}}
+          </span>
+        </div>
+        <div class ="card-cont">
+          <strong> Betterment: </strong>
+          <span >
+            {{x.lesson.canBeBetteer}}
+          </span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </ng-container>
+</div>

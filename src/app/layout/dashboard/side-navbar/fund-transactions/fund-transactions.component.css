@@ -1,0 +1,280 @@
+/* Card Container Styling */
+.dashboard-card {
+  margin: 16px;
+  padding: 20px;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+  width: calc(100% - 32px); /* Forces full structural stretch inside its workspace */
+  box-sizing: border-box;
+}
+
+mat-card-title {
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: #333333;
+  margin-bottom: 20px;
+}
+
+/* Base Wrapper for Transaction Container elements */
+.transaction-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Micro Dense Inline Form Track Layout */
+.transaction-inline-form {
+  display: grid;
+  /* Replaced relative fractional columns with explicit fluid tracking percentiles */
+  grid-template-columns: minmax(130px, 1.2fr) minmax(170px, 1.5fr) minmax(110px, 1fr) minmax(110px, 1fr) minmax(110px, 1fr) minmax(110px, 1fr) auto auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 24px;
+  padding: 4px 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Input Row Elements Stack */
+.form-group-item {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0; /* Prevents cell layout breakages when entering long numbers */
+}
+
+/* Dense Label Settings */
+.top-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #666666;
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+
+/* High-Density Input Framing System */
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.dense-input {
+  width: 100%;
+  height: 36px; /* Optimized height for easy user interaction */
+  padding: 4px 10px;
+  border: 1px solid #dcdcdc;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  color: #333333;
+  box-sizing: border-box;
+  background-color: #fafafa;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.dense-input:focus {
+  border-color: #3f51b5;
+  background-color: #ffffff;
+  outline: none;
+}
+
+/* Dollar Prefix Text Placement Override */
+.prefix-mode .dense-input {
+  padding-left: 18px; 
+}
+
+.currency-prefix {
+  position: absolute;
+  left: 8px;
+  font-size: 0.85rem;
+  color: #777777;
+  pointer-events: none;
+}
+
+.text-center {
+  text-align: center;
+}
+
+/* Radio Element Wrapping Flex System */
+.radio-wrapper-item {
+  justify-content: center;
+}
+
+.dense-radio-group {
+  display: flex;
+  flex-direction: row; /* Horizontal flex positioning saves massive vertical layout block tracks */
+  gap: 12px;
+  height: 36px;
+  align-items: center;
+  width: 100%;
+}
+
+/* Compact layout override adjustments for Angular Material Radio buttons */
+::v-deep .compact-radio .mdc-radio {
+  padding: 0 !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+::v-deep .compact-radio .mdc-label {
+  font-size: 0.75rem !important;
+  padding-left: 6px !important;
+  color: #444444;
+  white-space: nowrap;
+}
+
+/* Aligns the Checkbox and Material Add Action button perfectly */
+.inline-checkbox {
+  display: flex;
+  align-items: center;
+  height: 36px;
+}
+
+::v-deep .inline-checkbox .mat-mdc-checkbox {
+  --mdc-checkbox-state-layer-size: 30px; 
+  font-size: 0.85rem;
+}
+
+.submit-btn-inline {
+  height: 36px !important;
+  line-height: 36px !important;
+  padding: 0 16px !important;
+  font-size: 0.85rem !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.submit-btn-inline mat-icon {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin-right: 4px !important;
+}
+
+/* --- Table Configurations (FORCED STRETCH RESOLUTION) --- */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto; /* Gracefully allows horizontal scrolling instead of breaking layout grid scales */
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.transaction-table {
+  width: 100% !important; /* Overwrites implicit element boundaries to fill screens */
+  table-layout: auto; /* Allows relative column spacing sizes to dynamically fill spaces */
+  border-collapse: collapse;
+}
+
+.transaction-table th {
+  font-weight: 600;
+  background-color: #f5f5f5;
+  color: #555555;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.transaction-table td {
+  font-size: 0.85rem;
+}
+
+.transaction-table td, .transaction-table th {
+  padding: 12px 16px !important; /* Slightly padded space makes full widescreen rendering look spacious */
+}
+
+/* Explicit Width Adjustments for Table Cell Columns to balanced out layouts */
+.mat-column-depositDate { width: 12%; }
+.mat-column-transferType { width: 14%; }
+.mat-column-amount       { width: 14%; }
+.mat-column-cadAmount    { width: 14%; }
+.mat-column-usdAmount    { width: 14%; }
+.mat-column-fxRate       { width: 12%; }
+.mat-column-isNorbertsGambit { width: 10%; text-align: center; }
+.mat-column-actions      { width: 10%; text-align: center; }
+
+.action-header {
+  text-align: center;
+}
+
+/* Table Inline Editing Fields */
+.inline-input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  box-sizing: border-box;
+  background-color: #ffffff;
+}
+
+.inline-input-select {
+  width: 100%;
+  padding: 5px 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+/* Visual Badges / Status Pills for directional layout */
+.type-pill {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pill-cad {
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  border: 1px solid #c8e6c9;
+}
+
+.pill-usd {
+  background-color: #e3f2fd;
+  color: #1565c0;
+  border: 1px solid #bbdefb;
+}
+
+/* Empty State Details Template Styling */
+.no-data-cell {
+  padding: 0 !important;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  background-color: #fafafa;
+  text-align: center;
+  width: 100%;
+}
+
+.empty-icon {
+  font-size: 48px;
+  height: 48px;
+  width: 48px;
+  color: #b0bec5;
+  margin-bottom: 12px;
+}
+
+.empty-text {
+  font-size: 0.95rem;
+  color: #78909c;
+  margin: 0;
+}
+
+/* Keeps the edit/save and delete icons perfectly arranged in a row */
+.action-cell-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}

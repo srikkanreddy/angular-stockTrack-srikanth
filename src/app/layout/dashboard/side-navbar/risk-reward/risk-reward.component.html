@@ -1,0 +1,108 @@
+<mat-card appearance="outlined" >
+    <mat-card-content>
+        <div  class = "calculate-risk" style="padding:32px;"> 
+            <h1>Calculate Risk Reward Tool:</h1>
+            <div style="padding-top:32px;display: flex;flex-direction: column;gap:32px;">
+              <div style="display: flex;flex-direction: row;justify-content: space-around;">
+                <mat-form-field class="example-full-width" style=" text-align: center;">
+                  <mat-label>Risk :</mat-label>
+                  <input matInput placeholder="Enter Percent" type="number" [(ngModel)]="riskAmount" 
+                    [ngModelOptions]="{standalone: true}">
+                </mat-form-field>
+                <mat-form-field class="example-full-width" style="text-align: center;">
+                  <mat-label>Current price$</mat-label>
+                  <input matInput placeholder="Enter Price" type="number" [(ngModel)]="currentPrice" 
+                    [ngModelOptions]="{standalone: true}">
+                </mat-form-field>
+                <mat-form-field class="example-full-width" style=" text-align: center;">
+                  <mat-label>Stoploss Price$</mat-label>
+                  <input matInput placeholder="Enter Percent" type="number" [(ngModel)]="stopLoss" 
+                    [ngModelOptions]="{standalone: true}">
+                </mat-form-field>
+                <mat-form-field class="example-full-width" style="text-align: center;">
+                  <mat-label>Target Price$</mat-label>
+                  <input matInput placeholder="Enter Percent" type="number" [(ngModel)]="targetPrice" 
+                    [ngModelOptions]="{standalone: true}">
+                </mat-form-field>
+              </div>
+              <div style="display: flex;justify-content:space-around;flex-direction: row; gap:24px;">
+                <div>
+                  <label >
+                    Reward :
+                  </label>
+                  <p style="color:#005cbb">
+                    ${{
+                     (calculateStockQty(riskAmount,currentPrice,stopLoss)*targetPrice) - 
+                     (calculateStockQty(riskAmount,currentPrice,stopLoss)*currentPrice)
+                     |number:'1.2-2'
+                   }}
+                  </p>
+                </div>
+                <div>
+                  <label  style="padding-left: 12px;">Qty: </label>
+                  <p style="color:#005cbb"> #{{calculateStockQty(riskAmount,currentPrice,stopLoss) |number:'1.2-2'}}</p>
+                </div>
+                <div style="margin-left: 0;">
+                  <label style="padding-left: 16px; ">
+                    Amount to Invest : 
+                  </label>
+                  <p style="color:#005cbb"> ${{(calculateStockQty(riskAmount,currentPrice,stopLoss)*currentPrice) |number:'1.2-2'}}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+    </mat-card-content>
+  </mat-card>
+  <mat-card appearance="outlined">
+    <mat-card-content>
+        <div  class = "calculate-percentage" style="padding : 32px; display: flex;flex-direction: row;justify-content: space-between; align-items: center; gap: 24px;">
+            <div>
+              <h2 style="padding-bottom: 24px;">Calculate Percentage:</h2>
+              <form class="example-form">
+                <mat-form-field class="example-full-width" style="padding-right:24px;width:100px;text-align: center;">
+                  <mat-label>Enter Amount</mat-label>
+                  <input matInput placeholder="Enter Amount" type="number" [(ngModel)]="amount"
+                    [ngModelOptions]="{standalone: true}">
+                </mat-form-field>
+          
+                <mat-form-field class="example-full-width" style="padding-left:24px;width:100px; text-align: center;">
+                  <mat-label>@{{percenageNum}} Percent</mat-label>
+                  <input matInput placeholder="Enter Percent" type="number" [(ngModel)]="percenageNum" 
+                    [ngModelOptions]="{standalone: true}">
+                </mat-form-field>
+              </form>
+             
+            </div>
+            <div style="display: flex;flex-direction: column; gap:8px">
+              <div> Amount @{{percenageNum}}% {{calculate(amount, percenageNum)|number:"1.2-2"}}</div>
+              <div >
+                <span>Amount + {{percenageNum}}%</span>
+                <span>= {{grandTotal(amount, percenageNum,'add')|number:"1.2-2"}}</span>
+              </div>
+              <div>
+                <span>Amount - {{percenageNum}}%</span>
+                <span>= {{grandTotal(amount, percenageNum, '') |number:"1.2-2"}}</span>
+              </div>
+            </div>
+          </div>
+          <div  class = "calculate-qty" style="padding:32px;width: 100%;">
+            <h2>Calculate Quanity to Buy:</h2>
+            <mat-form-field class="example-full-width" style="padding-left:24px; text-align: center;">
+              <mat-label>Amount to Invest $</mat-label>
+              <input matInput placeholder="Enter Amount $ " type="number" [(ngModel)]="investAmount" 
+                [ngModelOptions]="{standalone: true}">
+            </mat-form-field>
+            <mat-form-field class="example-full-width" style="padding-left:24px; text-align: center;">
+              <mat-label> Current Stock Price</mat-label>
+              <input matInput placeholder="Enter Current Stock Price" type="number" [(ngModel)]="csp" 
+                [ngModelOptions]="{standalone: true}">
+            </mat-form-field>
+            <h1>#{{investAmount/csp |number:"1.2-2"}}</h1>
+            
+          </div>
+    </mat-card-content>
+  </mat-card>
+  
+
+  
+  

@@ -1,0 +1,11 @@
+.text-grey {
+    color: rgb(245,245,247);
+}
+
+.card-cont{
+    margin-bottom: 12px;
+    font-size: medium;
+}
+h2,p{
+    text-align: center;
+}
